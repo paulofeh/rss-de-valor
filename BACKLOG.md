@@ -17,6 +17,18 @@ Substituir a publicação pública dos feeds gerados por uma distribuição priv
 
 Privatizar a entrega reduz a exposição e reforça o caráter de uso pessoal, mas não elimina automaticamente questões autorais relacionadas à reprodução de conteúdo integral.
 
+### Ampliação pendente — 2026-11-30
+
+Blog do IBRE (FGV) (`https://blogdoibre.fgv.br/`) foi adicionado à configuração
+local no grupo `outros`, com o scraper dedicado `BlogDoIbreScraper` (o site não
+expõe RSS ativo; os endereços `/rss.xml` e `/rss/posts/posts-rss.xml` respondem
+`404`). Coleta pontual validada com cinco posts integrais publicados entre
+2026-11-26 e 2026-11-27, autoria explícita e datas com fuso de São Paulo;
+perfil manual `fgv-blog-do-ibre-2026-11-30` preparado para semear somente o
+novo feed e histórico. Commit/push, primeira publicação privada e cadastro no
+Feedbin estão pendentes. Inventário local esperado: 114 feeds gerados, 229
+objetos e 115 rotas. Procedimento: seção 7.11 do runbook.
+
 ### Ampliação concluída — 2026-10-17
 
 IA na Semana, de Angelo Pixel, foi cadastrada em 2026-10-16 e publicada com

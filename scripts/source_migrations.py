@@ -5,6 +5,10 @@ from __future__ import annotations
 from pathlib import Path
 
 try:
+    from .migrate_blog_do_ibre_source import (
+        PROFILE_NAME as BLOG_DO_IBRE_PROFILE,
+        approved_seed_objects as approved_blog_do_ibre_seed_objects,
+    )
     from .migrate_linkedin_ia_na_semana_source import (
         PROFILE_NAME as IA_NA_SEMANA_PROFILE,
         approved_seed_objects as approved_ia_na_semana_seed_objects,
@@ -31,6 +35,10 @@ try:
     )
     from .private_feed_common import ConfigurationError
 except ImportError:  # pragma: no cover - direct script execution
+    from migrate_blog_do_ibre_source import (  # type: ignore[no-redef]
+        PROFILE_NAME as BLOG_DO_IBRE_PROFILE,
+        approved_seed_objects as approved_blog_do_ibre_seed_objects,
+    )
     from migrate_linkedin_ia_na_semana_source import (  # type: ignore[no-redef]
         PROFILE_NAME as IA_NA_SEMANA_PROFILE,
         approved_seed_objects as approved_ia_na_semana_seed_objects,
@@ -63,6 +71,11 @@ def approved_seed_objects(
     repo_root: Path,
     profile: str,
 ) -> dict[str, bytes]:
+    if profile == BLOG_DO_IBRE_PROFILE:
+        return approved_blog_do_ibre_seed_objects(
+            repo_root=repo_root,
+            profile=profile,
+        )
     if profile == IA_NA_SEMANA_PROFILE:
         return approved_ia_na_semana_seed_objects(
             repo_root=repo_root,

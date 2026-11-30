@@ -21,6 +21,7 @@ CONTENT_PRESERVATION_LIMITS = {
     'FolhaRssFullContentScraper': 10,
     'FolhaScraper': 10,
     'ValorOGloboScraper': 10,
+    'BlogDoIbreScraper': 5,
 }
 
 

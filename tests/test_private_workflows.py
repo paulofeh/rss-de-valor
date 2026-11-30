@@ -55,6 +55,7 @@ class PrivateWorkflowTest(unittest.TestCase):
         self.assertIn("migrate_linkedin_elcio_batista:", publication)
         self.assertIn("migrate_linkedin_mercado_imobiliario:", publication)
         self.assertIn("migrate_linkedin_ia_na_semana:", publication)
+        self.assertIn("migrate_fgv_blog_do_ibre:", publication)
         self.assertIn(
             "inputs.repair_linkedin_baseline == true",
             publication,
@@ -89,6 +90,12 @@ class PrivateWorkflowTest(unittest.TestCase):
             "github.event_name == 'workflow_dispatch' &&\n"
             "                inputs.migrate_linkedin_ia_na_semana == true &&\n"
             "                'linkedin-ia-na-semana-2026-10-16'",
+            publication,
+        )
+        self.assertIn(
+            "github.event_name == 'workflow_dispatch' &&\n"
+            "                inputs.migrate_fgv_blog_do_ibre == true &&\n"
+            "                'fgv-blog-do-ibre-2026-11-30'",
             publication,
         )
         self.assertIn(
@@ -200,6 +207,7 @@ class PrivateWorkflowTest(unittest.TestCase):
         self.assertIn('"$MIGRATE_ELCIO"', publication)
         self.assertIn('"$MIGRATE_MERCADO"', publication)
         self.assertIn('"$MIGRATE_IA_NA_SEMANA"', publication)
+        self.assertIn('"$MIGRATE_BLOG_DO_IBRE"', publication)
         self.assertIn("selected_profiles > 1", publication)
         self.assertIn(
             "repair and migration profiles are mutually exclusive",

@@ -654,6 +654,42 @@ respondeu `401`, com desafio Basic, `Cache-Control: no-store` e
 O cadastro no Feedbin permanece manual e pendente. URL privada:
 `https://feeds.paulofehlauer.com/feeds/ia_na_semana_linkedin_feed.xml`.
 
+### 7.11 Migração de Blog do IBRE (FGV) (pendente)
+
+Em 2026-11-30, o **Blog do IBRE (FGV)** (`https://blogdoibre.fgv.br/`) foi
+cadastrado localmente no grupo `outros`, com o scraper dedicado
+`BlogDoIbreScraper`. Os endereços previsíveis de RSS (`/rss.xml` e
+`/rss/posts/posts-rss.xml`) responderam `404` e a página inicial não expõe link
+RSS alternativo; o scraper lê os cards Drupal da página inicial e enriquece
+cada post com o corpo integral, removendo imagens inline `data:` para manter o
+XML enxuto e compatível com leitores RSS. A coleta pontual retornou cinco posts
+integrais publicados entre 2026-11-26 e 2026-11-27, com autoria explícita e
+datas no fuso `America/Sao_Paulo`. O cadastro acrescenta somente o par:
+
+- `feeds/blog_do_ibre_feed.xml`;
+- `history/blog_do_ibre_history.json`.
+
+O perfil manual `fgv-blog-do-ibre-2026-11-30` coleta e valida esse par em
+memória durante a hidratação. Exige a configuração exata da fonte, posts HTTPS
+de `blogdoibre.fgv.br` sob `/posts/`, autoria não fallback, enriquecimento
+completo, títulos, conteúdo integral e datas com fuso. O conjunto de objetos
+ausentes deve coincidir exatamente com o par. Hidratação agendada continua
+falhando quando falta qualquer objeto requerido; o perfil também falha quando o
+par já existe no snapshot, impedindo reutilização após a primeira publicação.
+
+Depois do commit e push autorizados, executar manualmente o workflow
+`Private feed publication` com:
+
+- `confirm_full_publication=true`;
+- `migrate_fgv_blog_do_ibre=true`;
+- todos os demais perfis de reparo/migração em `false`.
+
+O snapshot resultante deverá publicar 114 feeds gerados, uma fonte RSS direta,
+229 objetos internos e 115 rotas privadas. Após a publicação bem-sucedida,
+registrar a evidência, não reutilizar o perfil e cadastrar manualmente no
+Feedbin a URL privada:
+`https://feeds.paulofehlauer.com/feeds/blog_do_ibre_feed.xml`.
+
 ## 8. Rollback
 
 O rollback normal troca apenas `current.json`. Antes disso, ele baixa o snapshot

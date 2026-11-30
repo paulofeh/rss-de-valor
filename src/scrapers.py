@@ -3540,6 +3540,273 @@ class WMONewsScraper(BaseScraper):
         pass  # Logic is handled in get_articles
 
 
+class BlogDoIbreScraper(BaseScraper):
+    """Scraper for FGV Blog do IBRE (https://blogdoibre.fgv.br/)."""
+
+    BASE_URL = "https://blogdoibre.fgv.br"
+    DEFAULT_AUTHOR = "FGV IBRE"
+    HEADERS = {
+        'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36',
+    }
+    MONTHS_PT = {
+        'janeiro': 1,
+        'jan': 1,
+        'fevereiro': 2,
+        'fev': 2,
+        'março': 3,
+        'marco': 3,
+        'mar': 3,
+        'abril': 4,
+        'abr': 4,
+        'maio': 5,
+        'mai': 5,
+        'junho': 6,
+        'jun': 6,
+        'julho': 7,
+        'jul': 7,
+        'agosto': 8,
+        'ago': 8,
+        'setembro': 9,
+        'set': 9,
+        'outubro': 10,
+        'out': 10,
+        'novembro': 11,
+        'nov': 11,
+        'dezembro': 12,
+        'dez': 12,
+    }
+
+    def get_latest_article(self):
+        articles = self.get_articles(limit=1)
+        return articles[0] if articles else None
+
+    def get_articles(self, limit=5):
+        try:
+            response = requests_retry_session().get(
+                self.url,
+                timeout=30,
+                headers=self.HEADERS,
+            )
+            response.raise_for_status()
+            soup = BeautifulSoup(
+                response.content,
+                'html.parser',
+                from_encoding='utf-8',
+            )
+
+            rows = soup.select('.view-posts-home .views-row')
+            if not rows:
+                rows = soup.select('article.node--type-post.node--view-mode-teaser')
+
+            articles = []
+            seen_links = set()
+            for row in rows:
+                article = self._parse_card(row)
+                if not article or article['link'] in seen_links:
+                    continue
+                seen_links.add(article['link'])
+
+                content_html, page_author, page_pubdate = self._fetch_article_details(
+                    article['link']
+                )
+                if page_author and article['author'] == self.DEFAULT_AUTHOR:
+                    article['author'] = page_author
+                if article['pubdate'] is None and page_pubdate is not None:
+                    article['pubdate'] = page_pubdate
+                if article['pubdate'] is None:
+                    article['pubdate'] = datetime.datetime.now(
+                        pytz.timezone('America/Sao_Paulo')
+                    )
+
+                if content_html:
+                    article['description'] = content_html
+                    article['_enrichment_failed'] = False
+                else:
+                    article['_enrichment_failed'] = True
+
+                articles.append(article)
+                if len(articles) >= limit:
+                    break
+
+            if not articles:
+                print(f"Nenhum post encontrado em {self.url}")
+            return articles
+        except Exception as e:
+            print(f"Erro ao processar Blog do IBRE {self.url}: {str(e)}")
+            return []
+
+    def _normalize_post_url(self, href):
+        if not href:
+            return None
+        absolute = urljoin(self.BASE_URL, href.strip())
+        parsed = urlparse(absolute)
+        path = parsed.path.rstrip('/')
+        if (
+            parsed.scheme != 'https'
+            or parsed.netloc.lower() != 'blogdoibre.fgv.br'
+            or not path.startswith('/posts/')
+            or len(path) <= len('/posts/')
+        ):
+            return None
+        return f"https://blogdoibre.fgv.br{path}"
+
+    def _extract_authors(self, container):
+        authors = []
+        for item in container.select('.field--name-field-post-autores .field__item'):
+            name = item.get_text(' ', strip=True)
+            if name and name not in authors:
+                authors.append(name)
+        return ', '.join(authors) if authors else None
+
+    def _parse_card(self, row):
+        link_el = row.select_one('h3.post-title-teaser a[href]') or row.select_one(
+            'a[href*="/posts/"]'
+        )
+        if not link_el:
+            return None
+
+        title = link_el.get_text(' ', strip=True)
+        link = self._normalize_post_url(link_el.get('href', ''))
+        if not title or not link:
+            return None
+
+        author = self._extract_authors(row) or self.DEFAULT_AUTHOR
+        date_el = row.select_one('.data-post, .post-data')
+        pubdate = self._parse_date(
+            date_el.get_text(' ', strip=True) if date_el else ''
+        )
+
+        teaser_el = row.select_one('.post-teaser-body p') or row.select_one(
+            '.post-teaser-body'
+        )
+        teaser_text = teaser_el.get_text(' ', strip=True) if teaser_el else ''
+        description = (
+            f"<p>{html_escape(teaser_text)}</p>"
+            if teaser_text
+            else f"<p>{html_escape(title)}</p>"
+        )
+
+        return {
+            'title': title,
+            'link': link,
+            'pubdate': pubdate,
+            'author': author,
+            'description': description,
+        }
+
+    def _fetch_article_details(self, url):
+        try:
+            response = requests_retry_session().get(
+                url,
+                timeout=30,
+                headers=self.HEADERS,
+            )
+            response.raise_for_status()
+            soup = BeautifulSoup(
+                response.content,
+                'html.parser',
+                from_encoding='utf-8',
+            )
+            article_el = (
+                soup.select_one('article.node--type-post')
+                or soup.find('article')
+                or soup
+            )
+
+            page_author = self._extract_authors(article_el)
+            date_el = article_el.select_one('.post-data, .data-post')
+            page_pubdate = self._parse_date(
+                date_el.get_text(' ', strip=True) if date_el else ''
+            )
+
+            body = article_el.select_one('.field--name-body')
+            body_html = ''
+            if body:
+                self._clean_content(body)
+                content_container = body.select_one('.field__item') or body
+                if content_container.get_text(' ', strip=True):
+                    body_html = content_container.decode_contents().strip()
+
+            if not body_html:
+                return None, page_author, page_pubdate
+
+            parts = []
+            hero_img = article_el.select_one('.field--name-field-post-imagem img[src]')
+            if hero_img:
+                hero_src = urljoin(self.BASE_URL, hero_img.get('src', '').strip())
+                if hero_src.startswith(('http://', 'https://')):
+                    alt_text = html_escape(hero_img.get('alt', '').strip())
+                    parts.append(
+                        f'<p><img src="{html_escape(hero_src)}" alt="{alt_text}"/></p>'
+                    )
+
+            parts.append(body_html)
+            return ''.join(parts).strip(), page_author, page_pubdate
+        except Exception as e:
+            print(f"Erro ao buscar post Blog do IBRE {url}: {str(e)}")
+            return None, None, None
+
+    def _clean_content(self, section):
+        for tag in section.find_all(['script', 'style', 'noscript']):
+            tag.decompose()
+        for a in section.find_all('a', href=True):
+            href = a['href'].strip()
+            if href and not href.startswith(('mailto:', 'javascript:', '#')):
+                a['href'] = urljoin(self.BASE_URL, href)
+        for img in list(section.find_all('img')):
+            src = (img.get('src') or '').strip()
+            if not src or src.lower().startswith('data:'):
+                parent = img.parent
+                img.decompose()
+                if (
+                    parent is not None
+                    and parent.name == 'p'
+                    and not parent.get_text(strip=True)
+                    and not parent.find(True)
+                ):
+                    parent.decompose()
+                continue
+            img['src'] = urljoin(self.BASE_URL, src)
+            if img.get('srcset'):
+                img['srcset'] = self._absolutize_srcset(img['srcset'])
+
+    def _absolutize_srcset(self, srcset):
+        entries = []
+        for entry in srcset.split(','):
+            parts = entry.strip().split()
+            if not parts:
+                continue
+            if parts[0].lower().startswith('data:'):
+                continue
+            parts[0] = urljoin(self.BASE_URL, parts[0])
+            entries.append(' '.join(parts))
+        return ', '.join(entries)
+
+    def _parse_date(self, date_str):
+        if not date_str:
+            return None
+        normalized = ' '.join(date_str.strip().lower().split())
+        match = re.match(
+            r'^(\d{1,2})\s+(?:de\s+)?([a-zç]+)\.?\s+(?:de\s+)?(\d{4})$',
+            normalized,
+        )
+        if not match:
+            return None
+        day = int(match.group(1))
+        month = self.MONTHS_PT.get(match.group(2))
+        year = int(match.group(3))
+        if not month:
+            return None
+        try:
+            sp_tz = pytz.timezone('America/Sao_Paulo')
+            return sp_tz.localize(datetime.datetime(year, month, day, 12, 0))
+        except ValueError:
+            return None
+
+    def _extract_article_data(self, soup):
+        pass  # Logic is handled in get_articles
+
+
 def get_scraper_class(scraper_name):
     """Get the scraper class by name."""
     scrapers = {
@@ -3570,5 +3837,6 @@ def get_scraper_class(scraper_name):
         'FiocruzClimaSaudeScraper': FiocruzClimaSaudeScraper,
         'WorldBankBlogScraper': WorldBankBlogScraper,
         'WMONewsScraper': WMONewsScraper,
+        'BlogDoIbreScraper': BlogDoIbreScraper,
     }
     return scrapers.get(scraper_name)

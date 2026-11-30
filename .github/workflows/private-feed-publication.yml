@@ -53,6 +53,12 @@ on:
         default: false
         type: boolean
 
+      migrate_fgv_blog_do_ibre:
+        description: Seed the exact one-time Blog do IBRE (FGV) source migration
+        required: true
+        default: false
+        type: boolean
+
 concurrency:
   group: private-feed-r2-publication
   cancel-in-progress: false
@@ -116,6 +122,7 @@ jobs:
           MIGRATE_ELCIO: ${{ inputs.migrate_linkedin_elcio_batista }}
           MIGRATE_MERCADO: ${{ inputs.migrate_linkedin_mercado_imobiliario }}
           MIGRATE_IA_NA_SEMANA: ${{ inputs.migrate_linkedin_ia_na_semana }}
+          MIGRATE_BLOG_DO_IBRE: ${{ inputs.migrate_fgv_blog_do_ibre }}
         run: |
           set -euo pipefail
           selected_profiles=0
@@ -127,7 +134,8 @@ jobs:
             "$MIGRATE_CAETANO" \
             "$MIGRATE_ELCIO" \
             "$MIGRATE_MERCADO" \
-            "$MIGRATE_IA_NA_SEMANA"; do
+            "$MIGRATE_IA_NA_SEMANA" \
+            "$MIGRATE_BLOG_DO_IBRE"; do
             if [[ "$selected" == "true" ]]; then
               selected_profiles=$((selected_profiles + 1))
             fi
@@ -168,7 +176,10 @@ jobs:
                 'linkedin-mercado-imobiliario-e-economia-2026-10-13' ||
                 github.event_name == 'workflow_dispatch' &&
                 inputs.migrate_linkedin_ia_na_semana == true &&
-                'linkedin-ia-na-semana-2026-10-16' || '' }}
+                'linkedin-ia-na-semana-2026-10-16' ||
+                github.event_name == 'workflow_dispatch' &&
+                inputs.migrate_fgv_blog_do_ibre == true &&
+                'fgv-blog-do-ibre-2026-11-30' || '' }}
         run: |
           set -euo pipefail
           migration_args=()
@@ -265,4 +276,5 @@ jobs:
             echo "- Élcio Batista source migration: \`${{ github.event_name == 'workflow_dispatch' && inputs.migrate_linkedin_elcio_batista == true }}\`"
             echo "- Mercado Imobiliário e Economia source migration: \`${{ github.event_name == 'workflow_dispatch' && inputs.migrate_linkedin_mercado_imobiliario == true }}\`"
             echo "- IA na Semana source migration: \`${{ github.event_name == 'workflow_dispatch' && inputs.migrate_linkedin_ia_na_semana == true }}\`"
+            echo "- Blog do IBRE (FGV) source migration: \`${{ github.event_name == 'workflow_dispatch' && inputs.migrate_fgv_blog_do_ibre == true }}\`"
           } >> "$GITHUB_STEP_SUMMARY"

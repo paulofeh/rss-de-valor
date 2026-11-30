@@ -241,6 +241,14 @@
       "group": "outros"
     },
     {
+      "name": "Blog do IBRE (FGV)",
+      "url": "https://blogdoibre.fgv.br/",
+      "feed_file": "blog_do_ibre_feed.xml",
+      "history_file": "blog_do_ibre_history.json",
+      "scraper": "BlogDoIbreScraper",
+      "group": "outros"
+    },
+    {
       "name": "Guilherme Ravache",
       "url": "https://valor.globo.com/autores/guilherme-ravache/",
       "feed_file": "guilherme_ravache_feed.xml",
