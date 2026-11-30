@@ -1,15 +1,15 @@
 # Operação da publicação privada de feeds
 
-**Publicação em 2026-10-17; infraestrutura registrada em 2026-10-13:**
+**Publicação em 2026-11-30; infraestrutura registrada em 2026-10-13:**
 bucket R2 Standard privado, Worker, DNS, Custom
 Domain `feeds.paulofehlauer.com` e ambiente GitHub estão operacionais sem
-exposição de secrets. A publicação completa do run manual `38996282979` está
-ativa com 227 objetos internos e 114 rotas privadas. Os perfis manuais de
+exposição de secrets. A publicação completa do run manual `46488559558` está
+ativa com 229 objetos internos e 115 rotas privadas. Os perfis manuais de
 Juliano Spyer/Sérgio Rodrigues, Duda Herriot, Caetano W. Galindo, Élcio Batista,
-Mercado Imobiliário e Economia e IA na Semana foram consumidos e não podem
-ser reutilizados.
+Mercado Imobiliário e Economia, IA na Semana e Blog do IBRE (FGV) foram
+consumidos e não podem ser reutilizados.
 Canários autenticados e anônimos passaram; `workers.dev` permanece desabilitado e o apex continua redirecionando
-ao Linktree. O endpoint privado publica 113 feeds gerados; FT Climate Capital é
+ao Linktree. O endpoint privado publica 114 feeds gerados; FT Climate Capital é
 a única fonte direta no provedor. O workflow público foi removido, os artefatos
 saíram da árvore atual e o GitHub Pages está desativado.
 
@@ -65,8 +65,8 @@ que o estado é hidratado exclusivamente do snapshot privado.
   identificadas pelo release correspondente.
 - A retenção mantém 28 snapshots e protege o ativo e o imediatamente anterior.
 
-O snapshot ativo deriva 113 feeds, 113 históricos e um OPML: 227 objetos
-internos e 114 rotas. O único `ExistingRssScraper` restante é FT Climate
+O snapshot ativo deriva 114 feeds, 114 históricos e um OPML: 229 objetos
+internos e 115 rotas. O único `ExistingRssScraper` restante é FT Climate
 Capital. XMLs agregados ou órfãos presentes no disco não entram no snapshot.
 
 ## 3. Verificação local
@@ -654,7 +654,7 @@ respondeu `401`, com desafio Basic, `Cache-Control: no-store` e
 O cadastro no Feedbin permanece manual e pendente. URL privada:
 `https://feeds.paulofehlauer.com/feeds/ia_na_semana_linkedin_feed.xml`.
 
-### 7.11 Migração de Blog do IBRE (FGV) (pendente)
+### 7.11 Migração de Blog do IBRE (FGV) (concluída)
 
 Em 2026-11-30, o **Blog do IBRE (FGV)** (`https://blogdoibre.fgv.br/`) foi
 cadastrado localmente no grupo `outros`, com o scraper dedicado
@@ -677,17 +677,26 @@ ausentes deve coincidir exatamente com o par. Hidratação agendada continua
 falhando quando falta qualquer objeto requerido; o perfil também falha quando o
 par já existe no snapshot, impedindo reutilização após a primeira publicação.
 
-Depois do commit e push autorizados, executar manualmente o workflow
+Com autorização explícita, a primeira publicação foi executada pelo workflow
 `Private feed publication` com:
 
 - `confirm_full_publication=true`;
 - `migrate_fgv_blog_do_ibre=true`;
 - todos os demais perfis de reparo/migração em `false`.
 
-O snapshot resultante deverá publicar 114 feeds gerados, uma fonte RSS direta,
-229 objetos internos e 115 rotas privadas. Após a publicação bem-sucedida,
-registrar a evidência, não reutilizar o perfil e cadastrar manualmente no
-Feedbin a URL privada:
+O run `46488559558`, no commit `6d18e612`, concluiu com sucesso em
+2026-11-30 às 16h09 (São Paulo; `19:09:20Z`). Hidratou o snapshot anterior
+`46386427190-1-94c15045e337` e semeou exatamente os dois objetos novos, sem
+extras legados. Validou e publicou `46488559558-1-6d18e612cb35`, com 114 feeds
+gerados, uma fonte RSS direta, 229 objetos e 115 rotas privadas. Os 116 testes
+Python locais passaram antes do commit. Ativação, canários autenticados e
+anônimos e retenção passaram; a retenção removeu somente o snapshot
+`43970735752-1-94c15045e337`.
+
+A nova rota foi conferida anonimamente com curl depois da publicação:
+respondeu `401`, com desafio Basic, `Cache-Control: no-store` e
+`Vary: Authorization`. O perfil foi consumido e não deve ser reutilizado.
+O cadastro no Feedbin permanece manual e pendente. URL privada:
 `https://feeds.paulofehlauer.com/feeds/blog_do_ibre_feed.xml`.
 
 ## 8. Rollback
@@ -705,7 +714,7 @@ Pelo GitHub:
 
 O workflow **Private feed rollback** exige `--required-mode full`. Isso impede
 que um rollback manual depois da ampliação reduza inadvertidamente a superfície
-completa — 114 rotas no snapshot atual — para o único feed do piloto. Antes do
+completa — 115 rotas no snapshot atual — para o único feed do piloto. Antes do
 primeiro snapshot `full`, uma falha de publicação
 preserva o ponteiro piloto; uma falha de canário depois da ativação restaura
 esse ponteiro automaticamente.

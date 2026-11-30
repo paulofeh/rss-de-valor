@@ -2,7 +2,7 @@
 
 ## Publicação privada dos feeds com compatibilidade com o Feedbin
 
-**Status:** migração e corte público concluídos; os 113 feeds ativos são
+**Status:** migração e corte público concluídos; os 114 feeds ativos são
 servidos apenas pelo endpoint privado, o GitHub Pages está desativado e somente
 FT Climate Capital permanece diretamente no provedor
 **Prioridade:** antes de ampliar a publicação de feeds com conteúdo integral
@@ -17,17 +17,17 @@ Substituir a publicação pública dos feeds gerados por uma distribuição priv
 
 Privatizar a entrega reduz a exposição e reforça o caráter de uso pessoal, mas não elimina automaticamente questões autorais relacionadas à reprodução de conteúdo integral.
 
-### Ampliação pendente — 2026-11-30
+### Ampliação concluída — 2026-11-30
 
-Blog do IBRE (FGV) (`https://blogdoibre.fgv.br/`) foi adicionado à configuração
-local no grupo `outros`, com o scraper dedicado `BlogDoIbreScraper` (o site não
-expõe RSS ativo; os endereços `/rss.xml` e `/rss/posts/posts-rss.xml` respondem
-`404`). Coleta pontual validada com cinco posts integrais publicados entre
-2026-11-26 e 2026-11-27, autoria explícita e datas com fuso de São Paulo;
-perfil manual `fgv-blog-do-ibre-2026-11-30` preparado para semear somente o
-novo feed e histórico. Commit/push, primeira publicação privada e cadastro no
-Feedbin estão pendentes. Inventário local esperado: 114 feeds gerados, 229
-objetos e 115 rotas. Procedimento: seção 7.11 do runbook.
+Blog do IBRE (FGV) (`https://blogdoibre.fgv.br/`) foi cadastrado em 2026-11-30
+no grupo `outros` com o scraper dedicado `BlogDoIbreScraper` e publicado com
+autorização explícita pelo commit `6d18e612`, run `46488559558`. Coleta local
+validada com cinco posts integrais; 116 testes passaram. O perfil
+`fgv-blog-do-ibre-2026-11-30` semeou somente os dois objetos novos e foi
+consumido: não reutilizar. Snapshot `46488559558-1-6d18e612cb35`, com 114 feeds
+gerados, 229 objetos e 115 rotas. Ativação, canários e retenção passaram; a nova
+rota anônima confirmou `401`, desafio Basic e `no-store` via curl. O cadastro
+no Feedbin permanece manual e pendente. Evidência: seção 7.11 do runbook.
 
 ### Ampliação concluída — 2026-10-17
 
@@ -54,15 +54,15 @@ runbook.
 
 ### Situação atual
 
-- Os 113 feeds ativos e o OPML são publicados somente em
+- Os 114 feeds ativos e o OPML são publicados somente em
   `https://feeds.paulofehlauer.com`, com Basic Auth e R2 privado.
 - O workflow público foi removido; `feeds/` e `history/` são estado de runtime
   ignorado pelo Git e hidratado do R2 antes da coleta.
 - O GitHub Pages está desativado e as URLs antigas não entregam XML. Os
   artefatos continuam recuperáveis nos commits anteriores porque o histórico
   Git não foi reescrito.
-- O snapshot completo ativo foi publicado pelo run manual `38996282979`, com
-  227 objetos internos e 114 rotas privadas.
+- O snapshot completo ativo foi publicado pelo run manual `46488559558`, com
+  229 objetos internos e 115 rotas privadas.
 - O perfil de Élcio Batista semeou exatamente seu feed e histórico, foi
   consumido com sucesso e não deve ser reutilizado.
 - O Feedbin confirmou atualização automática autenticada no domínio definitivo,
